@@ -1,0 +1,58 @@
+# Portfolio Feedback System — Setup Guide
+
+This package keeps the existing portfolio files and updates the feedback API, database config, JavaScript response handling, and SQL import.
+
+## 1. Back up your current project
+Rename your current `C:\xampp\htdocs\Portfolio` folder to `Portfolio-backup` before replacing it.
+
+## 2. Copy the project
+Extract this ZIP. Copy the contents of the `Portfolio` folder into:
+`C:\xampp\htdocs\Portfolio`
+
+Keep the `api` folder and its two PHP files together:
+- `api/config.php`
+- `api/feedback.php`
+
+## 3. Create/select the database
+In XAMPP, start Apache and MySQL. Open `http://localhost/phpmyadmin`.
+Create a database named `portfolio_feedback_db` if it does not already exist.
+Click `portfolio_feedback_db` in the left sidebar, then click Import and import `portfolio_feedback.sql`.
+The SQL file does not create or select a database for you.
+
+If the two tables already exist and contain data, do not drop them. `CREATE TABLE IF NOT EXISTS` will leave existing tables unchanged.
+
+## 4. Check local database credentials
+Open `api/config.php`. The included defaults are for a typical local XAMPP installation:
+- host: 127.0.0.1
+- port: 3306
+- database: portfolio_feedback_db
+- username: root
+- password: empty
+
+If your MySQL root account has a password or uses a different port, update the file.
+
+For online hosting, replace these settings with the exact database host, database name, username, and password from your hosting control panel. Do not use `127.0.0.1` or XAMPP's `root` credentials on shared hosting.
+
+## 5. Test the API
+Visit:
+`http://localhost/Portfolio/api/feedback.php`
+
+If the database connection and tables are correct, it should return JSON containing `success`, `rating`, and `comments`.
+If you see an error, check the Apache/PHP error log in XAMPP (`xampp/apache/logs/error.log`) and the PHP error log configured by your installation.
+
+## 6. Test from the portfolio
+Open:
+`http://localhost/Portfolio/`
+
+Test:
+1. Submit a 1–5 star rating.
+2. Submit a comment.
+3. Click Reply under that comment and submit a reply.
+4. Refresh and confirm the comment and reply remain visible.
+
+## Notes
+- `feedback.php` intentionally does not use `declare(strict_types=1);`, avoiding the strict_types-first-statement fatal error that can be triggered by a byte-order mark or preceding output.
+- PHP files are saved as UTF-8 without BOM.
+- The JavaScript now checks the response body before parsing JSON, so empty or non-JSON PHP responses produce a clearer error.
+- Ratings are limited to one per PHP browser session. Clearing browser cookies or using a different browser creates a different session.
+- This is a public feedback feature. Add moderation/rate limiting before exposing it widely to prevent spam.
